@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRIO GOIANO | O GIGANTE DAS ESTRADAS</title>
+    <link href=
+    "https://fonts.googleapis.com/css2?family=Orbitron:wght@600;900&family=Permanent+Marker&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* BASE ULTRA-DARK */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Rajdhani', sans-serif;
+        }
+
+        :root {
+            --neon-pink: #ff0055;
+            --neon-cyan: #00f0ff;
+            --neon-green: #39ff14;
+            --neon-purple: #9d00ff;
+            --bg-dark: #050508;
+            --panel-bg: #0d0e15;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #fff;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(255, 0, 85, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(0, 240, 255, 0.05) 0%, transparent 40%);
+        }
+
+        /* ANIMAÇÕES DE LED */
+        @keyframes strobeFast {
+            0%, 100% { background-color: rgba(255, 0, 85, 0.2); filter: brightness(1.5); }
+            50% { background-color: rgba(0, 240, 255, 0.2); filter: brightness(2); }
+        }
+
+        @keyframes neonGlow {
+            0%, 100% { text-shadow: 0 0 10px var(--neon-pink), 0 0 20px var(--neon-pink), 0 0 40px var(--neon-pink); }
+            50% { text-shadow: 0 0 15px var(--neon-cyan), 0 0 30px var(--neon-cyan), 0 0 60px var(--neon-cyan); }
+        }
+
+        @keyframes laserRun {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        @keyframes bassShake {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            20% { transform: translate(-2px, 2px) scale(1.002); }
+            40% { transform: translate(-2px, -2px) scale(0.998); }
+            60% { transform: translate(2px, 2px) scale(1.001); }
+            80% { transform: translate(2px, -2px) scale(1); }
+        }
+
+        .shake-active {
+            animation: bassShake 0.1s infinite !important;
+        }
+
+        /* BARRA DE LED TOPO */
+        .led-strip-top {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 10px;
+            background: linear-gradient(90deg, var(--neon-pink), var(--neon-purple), var(--neon-cyan), var(--neon-green), var(--neon-pink));
+            background-size: 300% 100%;
+            animation: laserRun 4s linear infinite;
+            z-index: 10;
+        }
+
+        /* HEADER GIGANTE */
+        header {
+            position: relative;
+            text-align: center;
+            padding: 120px 20px 80px;
+            background: linear-gradient(180deg, rgba(13,14,21,1) 0%, rgba(5,5,8,1) 100%);
+            border-bottom: 4px solid #111;
+        }
+
+        header h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 7rem;
+            font-weight: 900;
+            letter-spacing: 12px;
+            text-transform: uppercase;
+            color: #fff;
+            animation: neonGlow 3s infinite alternate;
+            line-height: 1;
+        }
+
+        header h1 span {
+            color: var(--neon-cyan);
+            font-family: 'Permanent Marker', cursive;
+            font-size: 6rem;
+            display: block;
+            transform: rotate(-2deg) translateY(-15px);
+            letter-spacing: 2px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            background: rgba(57, 255, 20, 0.1);
+            border: 1px solid var(--neon-green);
+            color: var(--neon-green);
+            padding: 8px 20px;
+            font-family: 'Arial black', sans-serif;
+            font-size: 1rem;
+            letter-spacing: 4px;
+            margin-top: 25px;
+            text-transform: uppercase;
+            box-shadow: 0 0 15px rgba(57, 255, 20, 0.2);
+        }
+
+        /* CONTAINER PRINCIPAL */
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* SEÇÕES DO SITE */
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.2rem;
+            color: #fff;
+            margin: 80px 0 40px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 2px;
+            background: linear-gradient(90deg, var(--neon-cyan), transparent);
+        }
+
+        /* BANNER CENTRAL */
+        .wall-display {
+            position: relative;
+            height: 550px;
+            background: linear-gradient(rgba(5, 5, 8, 0.3) 0%, rgba(5, 5, 8, 0.8) 100%), url('images/wall.jfif') center/cover;
+            border: 4px solid #1f202e;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 0 40px rgba(0,0,0,0.8);
+            overflow: hidden;
+        }
+
+        .strobe-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0;
+            z-index: 1;
+        }
+
+        .active-strobe {
+            animation: strobeFast 0.1s infinite;
+            opacity: 1 !important;
+        }
+
+        .wall-info { 
+            z-index: 2; 
+            background: rgba(5, 5, 8, 0.7);
+            padding: 25px 45px;
+            border-radius: 6px;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(0, 240, 255, 0.2);
+        }
+        .wall-info h2 { font-family: 'Orbitron', sans-serif; font-size: 3.2rem; letter-spacing: 3px; text-shadow: 0 0 15px rgba(0,0,0,0.6); }
+        .wall-info p { font-size: 1.5rem; color: var(--neon-cyan); font-weight: 700; margin-top: 10px; text-transform: uppercase; }
+
+        /* SESSÃO DA GALERIA NEON */
+        .galeria-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .galeria-item {
+            position: relative;
+            height: 300px;
+            border: 2px solid #1f202e;
+            border-radius: 6px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.3s;
+        }
+
+        .galeria-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: grayscale(30%) brightness(0.8);
+            transition: 0.5s ease;
+        }
+
+        .galeria-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(5, 5, 8, 0.9) 0%, transparent 70%);
+            display: flex;
+            align-items: flex-end;
+            padding: 20px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .galeria-overlay span {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 1.1rem;
+            color: #fff;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .galeria-item:hover {
+            transform: scale(1.03);
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+        }
+
+        .galeria-item:hover img {
+            filter: grayscale(0%) brightness(1);
+            transform: scale(1.08);
+        }
+
+        .galeria-item:hover .galeria-overlay {
+            opacity: 1;
+        }
+
+        /* LISTA DE MÚSICAS / PLAYER */
+        .rack-sistemas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+        }
+
+        .modulo-som {
+            background: var(--panel-bg);
+            border-left: 5px solid var(--neon-pink);
+            border-radius: 4px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .vu-meter {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 20px;
+            background: #050508;
+            padding: 8px;
+            justify-content: center;
+        }
+
+        .vu-bar { width: 12px; height: 15px; background: #222; }
+        .vu-active .vu-bar:nth-child(-n+4) { background: var(--neon-green); box-shadow: 0 0 8px var(--neon-green); }
+        .vu-active .vu-bar:nth-child(n+5):nth-child(-n+7) { background: #ffaa00; box-shadow: 0 0 8px #ffaa00; }
+        .vu-active .vu-bar:nth-child(n+8) { background: var(--neon-pink); box-shadow: 0 0 8px var(--neon-pink); }
+
+        .modulo-som h4 { font-family: 'Orbitron', sans-serif; font-size: 1.4rem; margin-bottom: 5px; }
+        .modulo-som .spec-grave { font-size: 0.9rem; color: #666; text-transform: uppercase; margin-bottom: 20px; display: block; }
+        
+        audio { width: 100%; filter: invert(1) hue-rotate(90deg); opacity: 0.8; }
+
+        /* ESTRUTURA TÉCNICA */
+        .ficha-tecnica {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .sub-modulo {
+            background: #11131c;
+            border: 1px solid #222;
+            padding: 25px;
+            text-align: center;
+            border-radius: 4px;
+        }
+
+        .sub-modulo h5 { font-family: 'Orbitron', sans-serif; font-size: 1.2rem; color: var(--neon-cyan); margin-bottom: 10px; }
+        .sub-modulo p { font-size: 2rem; font-weight: 700; color: #fff; }
+
+        /* AGENDA DE SHOWS */
+        .agenda-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--panel-bg);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .agenda-table th, .agenda-table td {
+            padding: 20px;
+            text-align: left;
+            border-bottom: 1px solid #1a1c29;
+        }
+
+        .agenda-table th { font-family: 'Orbitron', sans-serif; background: #161924; color: var(--neon-pink); }
+        .agenda-table tr:hover { background: #141722; }
+        
+        .btn-ingresso {
+            background: transparent;
+            border: 1px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+            padding: 8px 15px;
+            cursor: pointer;
+            font-weight: 700;
+            text-transform: uppercase;
+            transition: 0.3s;
+        }
+
+        .btn-ingresso:hover { background: var(--neon-cyan); color: #000; box-shadow: 0 0 15px var(--neon-cyan); }
+
+        /* SESSÃO DE ORÇAMENTO GIGANTE */
+        .orcamento-container {
+            background: linear-gradient(135deg, #0d0e15 0%, #161924 100%);
+            border: 2px solid #222;
+            border-top: 4px solid var(--neon-green);
+            padding: 50px;
+            border-radius: 8px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .form-group { display: flex; flex-direction: column; gap: 10px; }
+        .form-group label { font-size: 1.1rem; color: #a0a5c0; font-weight: 600; text-transform: uppercase; }
+        
+        .form-group input, .form-group select, .form-group textarea {
+            background: #050508;
+            border: 1px solid #333;
+            padding: 15px;
+            color: #fff;
+            font-size: 1.1rem;
+            border-radius: 4px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus { border-color: var(--neon-green); box-shadow: 0 0 10px rgba(57, 255, 20, 0.2); }
+        .form-group-full { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 10px; }
+
+        .btn-enviar {
+            background: var(--neon-green);
+            color: #000;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 900;
+            padding: 18px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            text-transform: uppercase;
+            width: 100%;
+            letter-spacing: 2px;
+            transition: 0.3s;
+        }
+
+        .btn-enviar:hover { background: #fff; box-shadow: 0 0 25px var(--neon-green); transform: translateY(-2px); }
+
+        /* FOOTER */
+        footer { margin-top: 100px; background: #020204; padding: 40px 20px; text-align: center; border-top: 2px solid #111; }
+        footer p { font-family: 'Orbitron', sans-serif; font-size: 1rem; color: #444; letter-spacing: 2px; }
+    </style>
+</head>
+<body>
+
+    <div class="led-strip-top"></div>
+
+    <header>
+        <div class="logo-container">
+            <h1>Trio <span>Goiano</span></h1>
+        </div>
+        <br>
+        <div class="status-badge">Estrutura de Alta Pressão e Iluminação Computadorizada</div>
+    </header>
+
+    <main class="main-container">
+        
+        <!-- BANNER CENTRAL -->
+        <section class="wall-display" id="mainWall">
+            <div class="strobe-overlay" id="strobe"></div>
+            <div class="wall-info">
+                <h2>ESTRUTURA DE MEGA EVENTOS</h2>
+                <p>O maior espetáculo de som automotivo do país</p>
+            </div>
+        </section>
+
+        <!-- NOVIDADE: GALERIA DE FOTOS INTEGRADA -->
+        <h3 class="section-title">📸 Galeria de Elite</h3>
+        <section class="galeria-container">
+            <div class="galeria-grid">
+                <div class="galeria-item">
+                    <img src="https://images.unsplash.com/photo-1617469785761-e0e676dd4561?q=80&w=600" alt="Saveiro Rebaixada Som">
+                    <div class="galeria-overlay">
+                        <span>SAVEIRO CROSS FIXA</span>
+                    </div>
+                </div>
+                <div class="galeria-item">
+                    <img src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?q=80&w=600" alt="Paredão de Som Iluminação">
+                    <div class="galeria-overlay">
+                        <span>LINHA DE MOVING HEADS</span>
+                    </div>
+                </div>
+                <div class="galeria-item">
+                    <img src="https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?q=80&w=600" alt="Caminhão Som Automotivo">
+                    <div class="galeria-overlay">
+                        <span>O GIGANTE DAS ESTRADAS</span>
+                    </div>
+                </div>
+                <div class="galeria-item">
+                    <img src="https://images.unsplash.com/photo-1511919884226-fd3cad34687c?q=80&w=600" alt="Som na Caçamba">
+                    <div class="galeria-overlay">
+                        <span>GRAVE DE 18 POL.</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 1: FICHA TÉCNICA -->
+        <h3 class="section-title">📊 Especificações do Gigante</h3>
+        <section class="ficha-tecnica">
+            <div class="sub-modulo">
+                <h5>POTÊNCIA TOTAL</h5>
+                <p>500.000W RMS</p>
+            </div>
+            <div class="sub-modulo">
+                <h5>ALTO-FALANTES</h5>
+                <p>128 de 18"</p>
+            </div>
+            <div class="sub-modulo">
+                <h5>MÓDULOS AMPLIFICADORES</h5>
+                <p>Digital Rack</p>
+            </div>
+            <div class="sub-modulo">
+                <h5>ILUMINAÇÃO</h5>
+                <p>Moving Heads LED</p>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 2: PLAYERS DE ÁUDIO -->
+        <h3 class="section-title">🎛️ Painel de Teste de Frequência</h3>
+        <section class="rack-sistemas">
+            <div class="modulo-som">
+                <div class="vu-meter">
+                    <div class="vu-bar"></div><div class="vu-bar"></div><div class="vu-bar"></div>
+                    <div class="vu-bar"></div><div class="vu-bar"></div><div class="vu-bar"></div>
+                    <div class="vu-bar"></div><div class="vu-bar"></div><div class="vu-bar"></div>
+                </div>
+                <h4>TESTE DE SUBWOOFER 01</h4>
+                <span class="spec-grave">Frequência: 35Hz - Sub-Grave Limpo</span>
+                <audio controls src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"></audio>
+            </div>
+
+            <div class="modulo-som">
+                <div class="vu-meter">
+                    <div class="vu-bar"></div><div class="vu-bar"></div><div class="vu-bar"></div>
+                    <div class="vu-bar"></div><div class="vu-bar"></div><div class="vu-bar"></div>
+                    <div class="vu-bar"></div><div class="vu-bar"></div><div class="vu-bar"></div>
+                </div>
+                <h4>PANCADÃO MÉDIO-GRAVE 02</h4>
+                <span class="spec-grave">Frequência: 90Hz - Batida Seca</span>
+                <audio controls src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3"></audio>
+            </div>
+
+            <div class="modulo-som">
+                <div class="vu-meter">
+                    <div class="vu-bar"></div><div class="vu-bar"></div><div class="vu-bar"></div>
+                    <div class="vu-bar"></div><div class="vu-bar"></div><div class="vu-bar"></div>
+                    <div class="vu-bar"></div><div class="vu-bar"></div><div class="vu-bar"></div>
+                </div>
+                <h4>CORNETEIRA & DRIVE 03</h4>
+                <span class="spec-grave">Frequência: 5KHz - Voz de Alta Definição</span>
+                <audio controls src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3"></audio>
+            </div>
+        </section>
+
+        <!-- SEÇÃO 3: AGENDA DE SHOWS -->
+        <h3 class="section-title">📅 Próximos Eventos</h3>
+        <section style="overflow-x: auto;">
+            <table class="agenda-table">
+                <thead>
+                    <tr>
+                        <th>Data</th>
+                        <th>Cidade/Estado</th>
+                        <th>Local do Evento</th>
+                        <th>Ingressos</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>22/07/2026</td>
+                        <td>Goiânia - GO</td>
+                        <td>Arena de Shows Parque de Exposições</td>
+                        <td><button class="btn-ingresso">Garantir</button></td>
+                    </tr>
+                    <tr>
+                        <td>15/08/2026</td>
+                        <td>Uberlândia - MG</td>
+                        <td>Arena Race (Multieventos)</td>
+                        <td><button class="btn-ingresso">Garantir</button></td>
+                    </tr>
+                    <tr>
+                        <td>05/09/2026</td>
+                        <td>Brasília - DF</td>
+                        <td>Esplanada Auto-Som</td>
+                        <td><button class="btn-ingresso">Garantir</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- SEÇÃO 4: ÁREA DE ORÇAMENTO -->
+        <h3 class="section-title">📝 Solicitação de Orçamento para Shows</h3>
+        <section class="orcamento-container">
+            <form id="formOrcamento" onsubmit="enviarOrcamento(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="nome">Nome do Contratante / Empresa</label>
+                        <input type="text" id="nome" required placeholder="Ex: João Silva Eventos">
+                    </div>
+                    <div class="form-group">
+                        <label for="email">E-mail de Contato</label>
+                        <input type="email" id="email" required placeholder="contato@empresa.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="telefone">Telefone / WhatsApp</label>
+                        <input type="tel" id="telefone" required placeholder="(62) 99999-9999">
+                    </div>
+                    <div class="form-group">
+                        <label for="cidade">Cidade / Estado do Evento</label>
+                        <input type="text" id="cidade" required placeholder="Ex: Caldas Novas - GO">
+                    </div>
+                    <div class="form-group">
+                        <label for="tipo">Tipo de Evento</label>
+                        <select id="tipo" required>
+                            <option value="">Selecione...</option>
+                            <option value="publico">Show Público / Prefeitura</option>
+                            <option value="privado">Festa Privada / Sunset</option>
+                            <option value="automotivo">Campeonato de Som Automotivo</option>
+                            <option value="outros">Outros Eventos</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="publico">Público Estimado</label>
+                        <select id="publico" required>
+                            <option value="">Selecione...</option>
+                            <option value="pequeno">Até 2.000 pessoas</option>
+                            <option value="medio">De 2.000 a 10.000 pessoas</option>
+                            <option value="grande">Acima de 10.000 pessoas (Potência Máxima)</option>
+                        </select>
+                    </div>
+                    <div class="form-group-full">
+                        <label for="mensagem">Detalhes Adicionais e Estrutura Necessária</label>
+                        <textarea id="mensagem" rows="5" placeholder="Descreva o que precisa no evento (ex: quantidade de dias, horários)..."></textarea>
+                    </div>
+                </div>
+                <button type="submit" class="btn-enviar">Solicitar Análise de Carga e Preço</button>
+            </form>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>&copy; TRIO GOIANO AMALFI SYSTEM - TODOS OS DIREITOS RESERVADOS</p>
+    </footer>
+
+    <!-- INTERATIVIDADE JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const audios = document.querySelectorAll('audio');
+            const strobe = document.getElementById('strobe');
+            const mainWall = document.getElementById('mainWall');
+
+            audios.forEach(audio => {
+                const modulo = audio.closest('.modulo-som');
+                const vuMeter = modulo.querySelector('.vu-meter');
+
+                audio.addEventListener('play', () => {
+                    audios.forEach(otherAudio => {
+                        if(otherAudio !== audio) otherAudio.pause();
+                    });
+
+                    strobe.classList.add('active-strobe');
+                    document.body.classList.add('shake-active');
+                    mainWall.style.borderColor = 'var(--neon-pink)';
+                    vuMeter.classList.add('vu-active');
+                });
+
+                audio.addEventListener('pause', () => {
+                    strobe.classList.remove('active-strobe');
+                    document.body.classList.remove('shake-active');
+                    mainWall.style.borderColor = '#1f202e';
+                    vuMeter.classList.remove('vu-active');
+                });
+            });
+        });
+
+        function enviarOrcamento(event) {
+            event.preventDefault();
+            alert("⚠️ Solicitação enviada com sucesso!\nNossa equipe técnica de engenharia de som entrará em contato em até 24 horas.");
+            document.getElementById('formOrcamento').reset();
+        }
+    </script>
+</body>
+</html>
+<br><br>
+
+<a href="https://instagram.com/teus.h7"
+   target="_blank"
+   style="
+      display:inline-block;
+      padding:15px 35px;
+      background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af,#515bd4);
+      color:#fff;
+      text-decoration:none;
+      font-weight:700;
+      border-radius:6px;
+      text-transform:uppercase;
+      letter-spacing:2px;
+      box-shadow:0 0 20px rgba(221,42,123,.6);
+      transition:.3s;
+   ">
+   📸 Instagram Oficial @teus.h7
+</a>
